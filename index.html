@@ -613,6 +613,7 @@ function loadSkins(){
 function launch(){
   document.getElementById('loader').style.display='none';
   document.getElementById('app').style.display='block';
+  loadLoadout();   // restore saved loadout
   renderAll();
   initTouchDrag();
 }
@@ -622,6 +623,7 @@ function renderAll(){
   renderPanel('T');
   renderInventory();
   renderMobPanel();
+  saveLoadout();
 }
 
 // ── PANEL RENDER ──────────────────────────────────────────────
@@ -1109,6 +1111,37 @@ function mobPickerClear() {
 
 function closeMobPicker() {
   document.getElementById('mobPicker').style.display = 'none';
+}
+
+
+// ── PERSISTENCE (localStorage) ────────────────────────────────
+const STORAGE_KEY = 'cs2_loadout_v2';
+
+function saveLoadout() {
+  try {
+    // Store only skin IDs, not full objects (lighter + survives API refresh)
+    const slim = { CT: {}, T: {} };
+    for (const side of ['CT', 'T']) {
+      for (const [slot, skin] of Object.entries(loadout[side])) {
+        if (skin) slim[side][slot] = skin.id;
+      }
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+  } catch(e) { console.warn('Save failed', e); }
+}
+
+function loadLoadout() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const slim = JSON.parse(raw);
+    for (const side of ['CT', 'T']) {
+      for (const [slot, id] of Object.entries(slim[side] || {})) {
+        const skin = allSkins.find(s => s.id === id);
+        if (skin) loadout[side][slot] = skin;
+      }
+    }
+  } catch(e) { console.warn('Load failed', e); }
 }
 
 loadSkins();
