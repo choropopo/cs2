@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS2 Skin Loadout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0f0f09;
+  --panel:#1e1e11;
+  --panel2:#181810;
+  --border:#3a3a20;
+  --gold:#c8a84b;
+  --gold2:#e8c870;
+  --ct:#5aaeff;
+  --ct-bg:rgba(90,174,255,0.07);
+  --ct-border:rgba(90,174,255,0.3);
+  --t:#ff7a28;
+  --t-bg:rgba(255,122,40,0.07);
+  --t-border:rgba(255,122,40,0.3);
+  --text:#e0d4b0;
+  --muted:#7a7050;
+  --slot:#181810;
+  --slot-hover:#252515;
+}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;user-select:none;}
+
+/* MAIN LAYOUT */
+.main{display:flex;height:100vh;overflow:hidden;}
+
+/* ══════════════════════════════════════
+   SIDE TEAM PANELS  (~33% each)
+══════════════════════════════════════ */
+.team-panel{
+  flex:1;min-width:0;
+  background:var(--panel);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  transition:flex .3s ease,min-width .3s ease;
+  border-right:1px solid var(--border);
+}
+.team-panel.right{border-right:none;border-left:1px solid var(--border);}
+.team-panel.collapsed{flex:0 0 48px;}
+
+.team-header{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 12px;
+  cursor:pointer;
+  position:relative;
+  flex-shrink:0;
+  border-bottom:1px solid var(--border);
+  transition:background .2s;
+}
+.team-header:hover{background:rgba(255,255,255,0.03);}
+
+.team-icon{
+  width:28px;height:28px;flex-shrink:0;
+  border-radius:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;letter-spacing:1px;
+  border:2px solid;
+}
+.team-icon.ct{border-color:var(--ct);color:var(--ct);}
+.team-icon.t{border-color:var(--t);color:var(--t);}
+
+.team-label{
+  font-size:16px;font-weight:800;letter-spacing:3px;text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;transition:opacity .2s,width .2s;
+}
+.team-label.ct{color:var(--ct);}
+.team-label.t{color:var(--t);}
+.team-panel.collapsed .team-label{opacity:0;width:0;}
+
+.team-collapse-btn{
+  margin-left:auto;font-size:11px;color:var(--muted);transition:transform .3s,opacity .2s;
+  flex-shrink:0;
+}
+.team-panel.collapsed .team-collapse-btn{transform:rotate(180deg);}
+.team-panel.right .team-collapse-btn{transform:rotate(180deg);}
+.team-panel.right.collapsed .team-collapse-btn{transform:rotate(0deg);}
+.team-panel.collapsed .team-collapse-btn{opacity:0;}
+
+.team-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px 8px;display:flex;flex-direction:column;gap:3px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.team-panel.collapsed .team-body{padding:8px 4px;}
+
+/* Agent portrait */
+.agent-portrait{
+  width:100%;aspect-ratio:3/4;max-height:180px;
+  background:rgba(0,0,0,0.5);
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;margin-bottom:8px;flex-shrink:0;
+}
+.agent-portrait img{width:100%;height:100%;object-fit:cover;object-position:top;}
+.agent-portrait .ag-label{position:absolute;bottom:0;left:0;right:0;font-size:8px;letter-spacing:1px;text-transform:uppercase;text-align:center;padding:4px;background:rgba(0,0,0,0.6);color:var(--muted);}
+.team-panel.collapsed .agent-portrait{display:none;}
+
+/* Weapon category sections inside panel */
+.panel-cat{flex-shrink:0;}
+.panel-cat-title{
+  font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);
+  padding:5px 4px 3px;display:flex;align-items:center;gap:6px;
+}
+.panel-cat-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.team-panel.collapsed .panel-cat-title{display:none;}
+
+.weapon-slot-panel{
+  width:100%;height:68px;
+  background:var(--slot);
+  border:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 8px;gap:8px;
+  cursor:pointer;
+  position:relative;
+  transition:all .15s;
+  overflow:hidden;
+}
+.weapon-slot-panel:hover{border-color:rgba(200,168,75,0.5);background:var(--slot-hover);}
+.weapon-slot-panel.has-skin{border-color:rgba(200,168,75,0.2);}
+.weapon-slot-panel.has-skin:hover{border-color:var(--gold);}
+.weapon-slot-panel.drag-over{border-color:var(--gold2)!important;background:rgba(200,168,75,0.1)!important;box-shadow:inset 0 0 6px rgba(200,168,75,0.12);}
+.weapon-slot-panel img.slot-img{width:90px;height:56px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 1px 6px rgba(0,0,0,0.9));}
+.weapon-slot-panel .slot-name{font-size:11px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.weapon-slot-panel .slot-skin-name{font-size:10px;color:var(--gold);letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.weapon-slot-panel .slot-info{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.weapon-slot-panel .rarity-strip{position:absolute;left:0;top:0;bottom:0;width:2px;}
+.weapon-slot-panel .slot-empty-icon{
+  width:90px;height:56px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:26px;opacity:.18;
+}
+
+/* Collapsed: show only tiny icon */
+.team-panel.collapsed .weapon-slot-panel{
+  height:44px;justify-content:center;padding:0;
+}
+.team-panel.collapsed .slot-info{display:none;}
+.team-panel.collapsed .slot-empty-icon{width:100%;height:100%;font-size:10px;}
+.team-panel.collapsed .slot-img{width:90%;height:90%;}
+.team-panel.collapsed .panel-cat{margin:0;}
+
+/* ══════════════════════════════════════
+   CENTER
+══════════════════════════════════════ */
+.center{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ══════════════════════════════════════
+   INVENTORY RIGHT
+══════════════════════════════════════ */
+.inventory-right{flex:1;min-width:0;background:rgba(12,12,7,0.99);border-left:1px solid var(--border);display:flex;flex-direction:column;}
+.inv-header{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.inv-title{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);}
+.inv-search{margin-left:auto;}
+.inv-search input{background:var(--slot);border:1px solid var(--border);color:var(--text);padding:5px 10px;font-family:'Rajdhani',sans-serif;font-size:12px;width:130px;outline:none;transition:border-color .2s;}
+.inv-search input:focus{border-color:var(--gold);}
+.inv-search input::placeholder{color:var(--muted);}
+.inv-filters{padding:7px 10px;border-bottom:1px solid var(--border);display:flex;gap:4px;flex-wrap:wrap;flex-shrink:0;align-items:center;}
+.inv-filter{padding:3px 9px;font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .15s;}
+.inv-filter:hover{color:var(--text);border-color:rgba(200,168,75,0.4);}
+.inv-filter.active{border-color:var(--gold);color:var(--gold);background:rgba(200,168,75,0.1);}
+.inv-count{font-size:10px;color:var(--muted);font-family:'Share Tech Mono',monospace;margin-left:auto;}
+.inv-grid{flex:1;overflow-y:auto;padding:10px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-content:start;}
+.inv-card{background:var(--slot);border:1px solid var(--border);height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;transition:all .18s;position:relative;overflow:hidden;padding:6px 4px 4px;}
+.inv-card:hover{border-color:rgba(200,168,75,0.5);transform:scale(1.04);z-index:2;}
+.inv-card.dragging{opacity:.35;transform:scale(0.9);cursor:grabbing;}
+.inv-card img{width:90%;height:58px;object-fit:contain;filter:drop-shadow(0 1px 5px rgba(0,0,0,0.8));flex-shrink:0;}
+.inv-card .card-weapon{font-size:7px;text-align:center;color:rgba(138,128,96,0.55);letter-spacing:.2px;margin-top:2px;flex-shrink:0;}
+.inv-card .card-name{font-size:8px;text-align:center;color:var(--muted);letter-spacing:.3px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;flex-shrink:0;}
+.inv-card .rarity-bot{position:absolute;bottom:0;left:0;right:0;height:2px;}
+.inv-card.in-loadout{opacity:.3;}
+.inv-card.in-loadout::after{content:'✓';position:absolute;top:2px;right:3px;font-size:8px;color:var(--gold);}
+
+/* Bando badge on inv card */
+.inv-card .side-badge{
+  position:absolute;top:2px;left:3px;font-size:6px;font-weight:800;letter-spacing:.5px;
+  padding:1px 3px;
+}
+.inv-card .side-badge.ct{color:var(--ct);}
+.inv-card .side-badge.t{color:var(--t);}
+.inv-card .side-badge.both{color:var(--muted);}
+
+/* Incompatible slot highlight */
+.weapon-slot-panel.incompatible{
+  opacity:.4;cursor:not-allowed;
+}
+.weapon-slot-panel.drop-reject{
+  border-color:#eb4b4b!important;background:rgba(235,75,75,0.08)!important;
+}
+
+/* CENTER header */
+.center-header{
+  padding:10px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:16px;flex-shrink:0;
+  background:rgba(10,10,5,0.8);
+}
+.center-title{font-size:18px;font-weight:800;letter-spacing:4px;text-transform:uppercase;color:var(--gold2);}
+.center-sub{font-size:10px;color:var(--muted);letter-spacing:2px;}
+.center-tips{margin-left:auto;font-size:10px;color:var(--muted);letter-spacing:1px;display:flex;align-items:center;gap:16px;}
+.tip-item{display:flex;align-items:center;gap:5px;}
+.tip-dot-ct{width:8px;height:8px;background:var(--ct);border-radius:50%;}
+.tip-dot-t{width:8px;height:8px;background:var(--t);border-radius:50%;}
+.tip-dot-both{width:8px;height:8px;background:var(--gold);border-radius:50%;}
+
+/* CT/T side headers */
+.ct-hdr{background:var(--ct-bg);border-bottom:1px solid var(--ct-border);}
+.t-hdr{background:var(--t-bg);border-bottom:1px solid var(--t-border);}
+
+/* LOADING */
+.loader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;}
+.loader-title{font-family:'Share Tech Mono',monospace;font-size:26px;color:var(--gold);letter-spacing:5px;margin-bottom:6px;}
+.loader-sub{font-size:11px;color:var(--muted);letter-spacing:3px;margin-bottom:24px;text-transform:uppercase;}
+.loader-bar-bg{width:340px;height:3px;background:var(--panel);}
+.loader-bar{height:100%;background:linear-gradient(90deg,var(--ct),var(--gold));width:0;transition:width .25s;}
+.loader-msg{font-size:11px;color:var(--muted);margin-top:12px;letter-spacing:1px;min-height:16px;}
+
+/* DRAG GHOST */
+.drag-ghost{position:fixed;pointer-events:none;z-index:9999;opacity:.92;transform:rotate(-5deg) scale(1.1);width:88px;height:56px;background:var(--panel);border:1px solid var(--gold);display:none;align-items:center;justify-content:center;}
+.drag-ghost img{max-width:100%;max-height:100%;object-fit:contain;}
+
+/* SLOT POPUP */
+.slot-popup{position:fixed;background:var(--panel2);border:1px solid var(--border);z-index:800;min-width:220px;max-width:280px;max-height:340px;overflow-y:auto;display:none;scrollbar-width:thin;scrollbar-color:var(--border) transparent;box-shadow:0 8px 24px rgba(0,0,0,0.8);}
+.slot-popup-item{padding:7px 12px;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(74,74,40,0.4);transition:background .15s;}
+.slot-popup-item:last-child{border-bottom:none;}
+.slot-popup-item:hover{background:var(--slot-hover);color:var(--gold2);}
+.slot-popup-item img{width:44px;height:30px;object-fit:contain;flex-shrink:0;}
+.slot-popup-item .pi-weapon{font-size:9px;color:var(--muted);letter-spacing:.5px;}
+.slot-popup-item .pi-name{font-size:11px;color:var(--gold);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.popup-header{padding:6px 12px;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);background:rgba(0,0,0,0.4);}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+::-webkit-scrollbar-thumb:hover{background:var(--muted);}
+
+/* ══════════════════════════════════════
+   MOBILE  (≤ 700px)
+══════════════════════════════════════ */
+@media (max-width:700px){
+
+  /* Full-screen vertical layout */
+  body{overflow:hidden;}
+  .main{flex-direction:column;height:100dvh;}
+
+  /* Hide desktop panels completely */
+  .team-panel{display:none!important;}
+
+  /* Show mobile panel */
+  .mob-panel{display:flex!important;flex-direction:column;}
+
+  /* Hide desktop inventory on mobile */
+  .inventory-right{display:none!important;}
+
+  /* Mobile team panel — full width, scrollable, shown via JS */
+  .mob-panel{
+    order:1;
+    width:100%;
+    background:var(--panel);
+    border-bottom:1px solid var(--border);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+    flex:1;
+    min-height:0;
+  }
+
+  /* CT/T toggle bar */
+  .mob-toggle{
+    display:flex;flex-shrink:0;
+    border-bottom:1px solid var(--border);
+  }
+  .mob-toggle-btn{
+    flex:1;padding:11px 0;
+    font-family:'Rajdhani',sans-serif;
+    font-size:14px;font-weight:800;letter-spacing:3px;text-transform:uppercase;
+    text-align:center;cursor:pointer;border:none;background:transparent;
+    transition:all .2s;color:var(--muted);
+  }
+  .mob-toggle-btn.ct.active{color:var(--ct);background:var(--ct-bg);border-bottom:3px solid var(--ct);}
+  .mob-toggle-btn.t.active{color:var(--t);background:var(--t-bg);border-bottom:3px solid var(--t);}
+  .mob-toggle-btn:not(.active):hover{background:rgba(255,255,255,0.03);}
+
+  /* Panel body scrolls horizontally in categories */
+  .mob-body{
+    flex:1;overflow-y:auto;overflow-x:hidden;
+    padding:6px 8px;
+    display:flex;flex-direction:column;gap:3px;
+  }
+
+  /* Weapon slots — bigger for touch */
+  .mob-slot{
+    width:100%;height:60px;
+    background:var(--slot);
+    border:1px solid var(--border);
+    display:flex;align-items:center;
+    padding:0 10px;gap:10px;
+    position:relative;overflow:hidden;
+    transition:all .15s;
+  }
+  .mob-slot.has-skin{border-color:rgba(200,168,75,0.25);}
+  .mob-slot.touch-over{border-color:var(--gold2)!important;background:rgba(200,168,75,0.1)!important;}
+  .mob-slot.reject-flash{border-color:#eb4b4b!important;background:rgba(235,75,75,0.1)!important;}
+  .mob-slot .rarity-strip{position:absolute;left:0;top:0;bottom:0;width:3px;}
+  .mob-slot img.mob-slot-img{width:80px;height:50px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 1px 5px rgba(0,0,0,0.8));}
+  .mob-slot .mob-slot-empty{width:80px;height:50px;display:flex;align-items:center;justify-content:center;font-size:22px;opacity:.2;flex-shrink:0;}
+  .mob-slot .mob-slot-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;}
+  .mob-slot .mob-slot-name{font-size:11px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;}
+  .mob-slot .mob-slot-skin{font-size:10px;color:var(--gold);letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mob-slot .mob-clear{font-size:14px;color:var(--muted);padding:8px;flex-shrink:0;}
+
+  .mob-cat-title{
+    font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);
+    padding:6px 2px 3px;display:flex;align-items:center;gap:6px;
+  }
+  .mob-cat-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  /* Drag ghost bigger on mobile */
+  .drag-ghost{width:100px;height:66px;}
+
+  /* Lightbox full screen on mobile */
+  #lbImg{max-width:95vw!important;max-height:55vh!important;}
+
+  /* Mobile skin picker modal */
+  .mob-picker{
+    position:fixed;inset:0;z-index:8000;
+    background:rgba(0,0,0,0.95);
+    display:flex;flex-direction:column;
+    font-family:'Rajdhani',sans-serif;
+  }
+  .mob-picker-header{
+    padding:14px 16px;
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:12px;
+    flex-shrink:0;
+    background:var(--panel);
+  }
+  .mob-picker-back{
+    font-size:20px;color:var(--muted);cursor:pointer;padding:4px 8px 4px 0;
+    background:none;border:none;
+  }
+  .mob-picker-title{
+    display:flex;flex-direction:column;gap:2px;
+  }
+  .mob-picker-weapon{font-size:16px;font-weight:800;letter-spacing:2px;text-transform:uppercase;}
+  .mob-picker-side{font-size:10px;letter-spacing:2px;}
+  .mob-picker-search{
+    padding:10px 12px;border-bottom:1px solid var(--border);flex-shrink:0;
+    background:var(--panel2);
+  }
+  .mob-picker-search input{
+    width:100%;background:var(--slot);border:1px solid var(--border);
+    color:var(--text);padding:8px 12px;font-family:'Rajdhani',sans-serif;
+    font-size:14px;outline:none;
+  }
+  .mob-picker-search input:focus{border-color:var(--gold);}
+  .mob-picker-grid{
+    flex:1;overflow-y:auto;padding:10px;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+    align-content:start;
+  }
+  .mob-picker-card{
+    background:var(--slot);border:1px solid var(--border);
+    border-radius:0;padding:8px 6px 6px;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    cursor:pointer;transition:all .15s;position:relative;overflow:hidden;
+  }
+  .mob-picker-card:active{background:var(--slot-hover);border-color:var(--gold);}
+  .mob-picker-card img{width:90%;height:64px;object-fit:contain;filter:drop-shadow(0 1px 6px rgba(0,0,0,0.9));}
+  .mob-picker-card .mpck-name{font-size:9px;text-align:center;color:var(--gold);letter-spacing:.3px;line-height:1.3;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mob-picker-card .mpck-rarity{position:absolute;bottom:0;left:0;right:0;height:2px;}
+  .mob-picker-clear{
+    margin:12px;padding:14px;
+    border:1px solid #eb4b4b;color:#eb4b4b;
+    background:transparent;font-family:'Rajdhani',sans-serif;
+    font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+    cursor:pointer;text-align:center;flex-shrink:0;
+  }
+
+}
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+  <div class="loader-title">CS2</div>
+  <div class="loader-sub">Skin Loadout Manager</div>
+  <div class="loader-bar-bg"><div class="loader-bar" id="loaderBar"></div></div>
+  <div class="loader-msg" id="loaderMsg">Conectando con la API...</div>
+</div>
+
+<div class="drag-ghost" id="dragGhost"><img id="dragImg" src="" alt=""></div>
+<div class="slot-popup" id="slotPopup"></div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="closeLightbox()" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,0.92);align-items:center;justify-content:center;flex-direction:column;gap:16px;cursor:zoom-out;backdrop-filter:blur(6px);">
+  <img id="lbImg" src="" alt="" style="max-width:72vw;max-height:62vh;object-fit:contain;filter:drop-shadow(0 8px 40px rgba(0,0,0,0.9));transform:scale(0.88);transition:transform .25s ease;pointer-events:none;">
+  <div style="text-align:center;pointer-events:none;">
+    <div id="lbWeapon" style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#7a7050;margin-bottom:4px;font-family:Rajdhani,sans-serif;"></div>
+    <div id="lbName" style="font-size:24px;font-weight:800;letter-spacing:3px;color:#e8c870;font-family:Rajdhani,sans-serif;"></div>
+    <div id="lbRarity" style="font-size:11px;letter-spacing:2px;margin-top:5px;font-family:Rajdhani,sans-serif;"></div>
+    <div id="lbSides" style="font-size:10px;letter-spacing:2px;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:12px;font-family:Rajdhani,sans-serif;"></div>
+    <div id="lbRarityBar" style="height:3px;border-radius:2px;margin:12px auto 0;width:0;transition:width .4s .1s;"></div>
+  </div>
+  <div style="font-size:9px;color:#2a2a14;letter-spacing:2px;pointer-events:none;font-family:monospace;">CLICK PARA CERRAR - ESC</div>
+</div>
+
+
+<!-- MOBILE SKIN PICKER MODAL -->
+<div class="mob-picker" id="mobPicker" style="display:none;">
+  <div class="mob-picker-header">
+    <button class="mob-picker-back" onclick="closeMobPicker()">←</button>
+    <div class="mob-picker-title">
+      <div class="mob-picker-weapon" id="mpWeapon"></div>
+      <div class="mob-picker-side" id="mpSide"></div>
+    </div>
+  </div>
+  <div class="mob-picker-search">
+    <input type="text" id="mpSearch" placeholder="Buscar skin..." oninput="renderMobPicker()">
+  </div>
+  <div class="mob-picker-grid" id="mpGrid"></div>
+</div>
+
+<div id="app" style="display:none;">
+<div class="main">
+
+  <!-- ══ CT PANEL ══ -->
+  <div class="team-panel" id="ctPanel">
+    <div class="team-header ct-hdr" onclick="togglePanel('ct')">
+      <div class="team-icon ct">CT</div>
+      <div class="team-label ct">COUNTER-TERRORIST</div>
+      <div class="team-collapse-btn">◀</div>
+    </div>
+    <div class="team-body" id="ctBody">
+      <div class="agent-portrait">
+        <img src="https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/characters/ctm_fbi_png.png" alt="CT" onerror="this.style.display='none'">
+        <div class="ag-label">CT Agent</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══ MOBILE PANEL ══ -->
+  <div class="mob-panel" id="mobPanel" style="display:none;">
+    <div class="mob-toggle">
+      <button class="mob-toggle-btn ct active" id="mobBtnCT" onclick="mobSetSide('CT')">◆ COUNTER-TERRORIST</button>
+      <button class="mob-toggle-btn t" id="mobBtnT" onclick="mobSetSide('T')">TERRORIST ◆</button>
+    </div>
+    <div class="mob-body" id="mobBody"></div>
+  </div>
+
+  <!-- ══ INVENTORY (CENTRO) ══ -->
+  <div class="inventory-right">
+    <div class="inv-header">
+      <span class="inv-title">INVENTARIO</span>
+      <div class="inv-search">
+        <input type="text" id="searchInput" placeholder="Buscar arma o skin..." oninput="filterInventory()">
+      </div>
+    </div>
+    <div class="inv-filters">
+      <button class="inv-filter active" onclick="setFilter('all',this)">Todo</button>
+      <button class="inv-filter" onclick="setFilter('rifles',this)">Rifles</button>
+      <button class="inv-filter" onclick="setFilter('pistols',this)">Pistolas</button>
+      <button class="inv-filter" onclick="setFilter('smgs',this)">SMG</button>
+      <button class="inv-filter" onclick="setFilter('heavy',this)">Pesadas</button>
+      <button class="inv-filter" onclick="setFilter('knives',this)">Cuchillos</button>
+      <span class="inv-count" id="invCount"></span>
+    </div>
+    <div class="inv-grid" id="invGrid"></div>
+  </div>
+
+  <!-- ══ T PANEL ══ -->
+  <div class="team-panel right" id="tPanel">
+    <div class="team-header t-hdr" onclick="togglePanel('t')">
+      <div class="team-icon t">T</div>
+      <div class="team-label t">TERRORIST</div>
+      <div class="team-collapse-btn">▶</div>
+    </div>
+    <div class="team-body" id="tBody">
+      <div class="agent-portrait">
+        <img src="https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/characters/tm_phoenix_png.png" alt="T" onerror="this.style.display='none'">
+        <div class="ag-label">T Agent</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const API_URL = 'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json';
+
+// ── WEAPON DEFINITIONS BY SIDE ─────────────────────────────────
+// Each weapon: key, label, wname (to match API), sides allowed
+const WEAPONS = {
+  // PISTOLAS
+  'glock18':    {label:'Glock-18',      wname:'Glock-18',      sides:['T'],       cat:'pistols', icon:'🔫'},
+  'usps':       {label:'USP-S',         wname:'USP-S',         sides:['CT'],      cat:'pistols', icon:'🔫'},
+  'p2000':      {label:'P2000',         wname:'P2000',         sides:['CT'],      cat:'pistols', icon:'🔫'},
+  'deagle':     {label:'Desert Eagle',  wname:'Desert Eagle',  sides:['CT','T'],  cat:'pistols', icon:'🔫'},
+  'p250':       {label:'P250',          wname:'P250',          sides:['CT','T'],  cat:'pistols', icon:'🔫'},
+  'fiveseven':  {label:'Five-SeveN',    wname:'Five-SeveN',    sides:['CT'],      cat:'pistols', icon:'🔫'},
+  'tec9':       {label:'Tec-9',         wname:'Tec-9',         sides:['T'],       cat:'pistols', icon:'🔫'},
+  'cz75':       {label:'CZ75-Auto',     wname:'CZ75-Auto',     sides:['CT','T'],  cat:'pistols', icon:'🔫'},
+  'berettas':   {label:'Dual Berettas', wname:'Dual Berettas', sides:['CT','T'],  cat:'pistols', icon:'🔫'},
+  'r8':         {label:'R8 Revolver',   wname:'R8 Revolver',   sides:['CT','T'],  cat:'pistols', icon:'🔫'},
+  // RIFLES
+  'ak47':       {label:'AK-47',         wname:'AK-47',         sides:['T'],       cat:'rifles',  icon:'🪖'},
+  'm4a4':       {label:'M4A4',          wname:'M4A4',          sides:['CT'],      cat:'rifles',  icon:'🪖'},
+  'm4a1s':      {label:'M4A1-S',        wname:'M4A1-S',        sides:['CT'],      cat:'rifles',  icon:'🪖'},
+  'awp':        {label:'AWP',           wname:'AWP',           sides:['CT','T'],  cat:'rifles',  icon:'🎯'},
+  'famas':      {label:'FAMAS',         wname:'FAMAS',         sides:['CT'],      cat:'rifles',  icon:'🪖'},
+  'galil':      {label:'Galil AR',      wname:'Galil AR',      sides:['T'],       cat:'rifles',  icon:'🪖'},
+  'aug':        {label:'AUG',           wname:'AUG',           sides:['CT'],      cat:'rifles',  icon:'🪖'},
+  'sg553':      {label:'SG 553',        wname:'SG 553',        sides:['T'],       cat:'rifles',  icon:'🪖'},
+  'scar20':     {label:'SCAR-20',       wname:'SCAR-20',       sides:['CT'],      cat:'rifles',  icon:'🎯'},
+  'g3sg1':      {label:'G3SG1',         wname:'G3SG1',         sides:['T'],       cat:'rifles',  icon:'🎯'},
+  'ssg08':      {label:'SSG 08',        wname:'SSG 08',        sides:['CT','T'],  cat:'rifles',  icon:'🎯'},
+  // SMG
+  'mp9':        {label:'MP9',           wname:'MP9',           sides:['CT'],      cat:'smgs',    icon:'💥'},
+  'mac10':      {label:'MAC-10',        wname:'MAC-10',        sides:['T'],       cat:'smgs',    icon:'💥'},
+  'mp7':        {label:'MP7',           wname:'MP7',           sides:['CT','T'],  cat:'smgs',    icon:'💥'},
+  'mp5':        {label:'MP5-SD',        wname:'MP5-SD',        sides:['CT'],      cat:'smgs',    icon:'💥'},
+  'ump45':      {label:'UMP-45',        wname:'UMP-45',        sides:['CT','T'],  cat:'smgs',    icon:'💥'},
+  'p90':        {label:'P90',           wname:'P90',           sides:['CT','T'],  cat:'smgs',    icon:'💥'},
+  'bizon':      {label:'PP-Bizon',      wname:'PP-Bizon',      sides:['CT','T'],  cat:'smgs',    icon:'💥'},
+  // HEAVY
+  'xm1014':     {label:'XM1014',        wname:'XM1014',        sides:['CT','T'],  cat:'heavy',   icon:'💣'},
+  'nova':       {label:'Nova',          wname:'Nova',          sides:['CT','T'],  cat:'heavy',   icon:'💣'},
+  'mag7':       {label:'MAG-7',         wname:'MAG-7',         sides:['CT'],      cat:'heavy',   icon:'💣'},
+  'sawedoff':   {label:'Sawed-Off',     wname:'Sawed-Off',     sides:['T'],       cat:'heavy',   icon:'💣'},
+  'negev':      {label:'Negev',         wname:'Negev',         sides:['CT','T'],  cat:'heavy',   icon:'💣'},
+  'm249':       {label:'M249',          wname:'M249',          sides:['CT','T'],  cat:'heavy',   icon:'💣'},
+  // SPECIAL
+  'knife':      {label:'Cuchillo',      wname:'Knife',         sides:['CT','T'],  cat:'knives',  icon:'🔪'},
+  'gloves':     {label:'Guantes',       wname:'Glove',         sides:['CT','T'],  cat:'gloves',  icon:'🧤'},
+};
+
+// Category labels for grouping
+const CAT_LABELS = {pistols:'PISTOLAS', rifles:'RIFLES', smgs:'SMG', heavy:'PESADAS', knives:'ESPECIALES', gloves:'ESPECIALES'};
+const CAT_ORDER = ['pistols','rifles','smgs','heavy','knives'];
+
+// State
+let allSkins = [];
+let loadout = {CT:{}, T:{}};
+let dragSkin = null;
+let currentFilter = 'all';
+let ctCollapsed = false;
+let tCollapsed = false;
+
+// ── SKIN SIDE DETECTION ────────────────────────────────────────
+// Map weapon names → sides
+function getSkinSides(s) {
+  const wname = s.weapon?.name || '';
+  for (const [key, def] of Object.entries(WEAPONS)) {
+    if (wname.toLowerCase().includes(def.wname.toLowerCase())) {
+      return def.sides;
+    }
+  }
+  // knives and gloves are both sides
+  if (KNIFE_WORDS.some(k => wname.includes(k))) return ['CT','T'];
+  if (wname.includes('Glove')) return ['CT','T'];
+  return ['CT','T'];
+}
+
+const KNIFE_WORDS = ['Knife','Bayonet','Karambit','Butterfly','Dagger','Falchion','Flip','Gut','Huntsman','Shadow','Bowie','Stiletto','Talon','Ursus','Navaja','Paracord','Survival','Nomad','Classic','Kukri'];
+
+function getCategory(s){
+  if(!s.weapon?.name) return 'other';
+  const w = s.weapon.name;
+  if(KNIFE_WORDS.some(k=>w.includes(k))) return 'knives';
+  if(w.includes('Glove')) return 'gloves';
+  if(['AK-47','M4A4','M4A1-S','AWP','FAMAS','Galil AR','AUG','SG 553','SCAR-20','G3SG1','SSG 08'].some(x=>w.includes(x))) return 'rifles';
+  if(['Desert Eagle','USP-S','Glock-18','P2000','P250','Five-SeveN','Tec-9','CZ75-Auto','Dual Berettas','R8'].some(x=>w.includes(x))) return 'pistols';
+  if(['MP9','MAC-10','MP7','MP5-SD','UMP-45','P90','PP-Bizon'].some(x=>w.includes(x))) return 'smgs';
+  if(['XM1014','Nova','MAG-7','Sawed-Off','Negev','M249'].some(x=>w.includes(x))) return 'heavy';
+  return 'other';
+}
+
+function rarityColor(s){ return s.rarity?.color || '#555'; }
+
+// ── LOAD ──────────────────────────────────────────────────────
+function loadSkins(){
+  const bar=document.getElementById('loaderBar');
+  const msg=document.getElementById('loaderMsg');
+  let p=0;
+  const anim=setInterval(()=>{p=Math.min(p+1.5,88);bar.style.width=p+'%';},60);
+  fetch(API_URL)
+    .then(r=>r.json())
+    .then(data=>{
+      clearInterval(anim);
+      msg.textContent='Procesando '+data.length+' skins...';
+      const seen=new Set();
+      const deduped=[];
+      data.forEach(s=>{
+        if(!s.image||!s.weapon?.name)return;
+        const k=(s.weapon.name)+'|'+(s.pattern?.name||s.name);
+        if(!seen.has(k)){seen.add(k);deduped.push(s);}
+      });
+      allSkins=deduped;
+      bar.style.width='100%';
+      msg.textContent='¡'+allSkins.length+' skins cargadas!';
+      setTimeout(launch,500);
+    })
+    .catch(()=>{
+      clearInterval(anim);
+      msg.textContent='Sin conexión — usando datos de muestra';
+      allSkins=fallbackSkins();
+      bar.style.width='100%';
+      setTimeout(launch,600);
+    });
+}
+
+function launch(){
+  document.getElementById('loader').style.display='none';
+  document.getElementById('app').style.display='block';
+  renderAll();
+  initTouchDrag();
+}
+
+function renderAll(){
+  renderPanel('CT');
+  renderPanel('T');
+  renderInventory();
+  renderMobPanel();
+}
+
+// ── PANEL RENDER ──────────────────────────────────────────────
+function renderPanel(side){
+  const bodyEl = document.getElementById(side==='CT'?'ctBody':'tBody');
+  // Keep agent portrait (first child)
+  const portrait = bodyEl.querySelector('.agent-portrait');
+
+  // Build category groups for this side
+  const weaponsForSide = Object.entries(WEAPONS).filter(([k,def]) => def.sides.includes(side));
+
+  // Group by category
+  const groups = {};
+  CAT_ORDER.forEach(c => groups[c] = []);
+  weaponsForSide.forEach(([k,def]) => {
+    if(groups[def.cat]) groups[def.cat].push({key:k, def});
+  });
+
+  let html = '';
+  CAT_ORDER.forEach(cat => {
+    const items = groups[cat];
+    if(!items.length) return;
+    html += `<div class="panel-cat">
+      <div class="panel-cat-title">${CAT_LABELS[cat]||cat}</div>`;
+    items.forEach(({key, def}) => {
+      const skin = loadout[side][key];
+      const col = skin ? rarityColor(skin) : 'transparent';
+      html += `<div class="weapon-slot-panel${skin?' has-skin':''}"
+        id="slot-${side}-${key}"
+        data-side="${side}"
+        data-slot="${key}"
+        ondragover="evt_dragover(event,'${side}','${key}')"
+        ondrop="evt_drop(event,'${side}','${key}')"
+        ondragleave="evt_dragleave(event)"
+        onclick="IS_MOBILE()?mobOpenSlotPicker(event,'${side}','${key}'):openSlotMenu(event,'${side}','${key}')">
+        <div class="rarity-strip" style="background:${col};"></div>
+        ${skin
+          ? `<img class="slot-img" src="${skin.image}" alt="${skin.name}" onerror="this.style.opacity='.1'" onclick="event.stopPropagation();openLightbox(loadout['${side}']['${key}'])">`
+          : `<div class="slot-empty-icon">${def.icon}</div>`
+        }
+        <div class="slot-info">
+          <div class="slot-name">${def.label}</div>
+          ${skin?`<div class="slot-skin-name">${skin.name}</div>`:''}
+        </div>
+        ${skin?`<span style="margin-left:auto;font-size:9px;color:var(--muted);cursor:pointer;flex-shrink:0;" onclick="clearSlot(event,'${side}','${key}')">✕</span>`:''}
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  // Rebuild body keeping portrait
+  bodyEl.innerHTML = '';
+  if(portrait) bodyEl.appendChild(portrait);
+  bodyEl.insertAdjacentHTML('beforeend', html);
+}
+
+// ── INVENTORY RENDER ──────────────────────────────────────────
+function renderInventory(){
+  const grid = document.getElementById('invGrid');
+  const search = document.getElementById('searchInput').value.toLowerCase();
+
+  const inLoadout = new Set();
+  for(const s of['CT','T']) for(const v of Object.values(loadout[s])) if(v) inLoadout.add(v.id);
+
+  let list = allSkins.filter(s => {
+    const matchF = currentFilter==='all' || getCategory(s)===currentFilter;
+    const matchS = !search || s.name.toLowerCase().includes(search) || (s.weapon?.name||'').toLowerCase().includes(search);
+    return matchF && matchS;
+  });
+
+  document.getElementById('invCount').textContent = list.length+' items';
+
+  grid.innerHTML = '';
+  list.slice(0,300).forEach(s => {
+    const isIn = inLoadout.has(s.id);
+    const col = rarityColor(s);
+    const sides = getSkinSides(s);
+    const sideLabel = sides.length===2 ? 'both' : sides[0].toLowerCase();
+    const sideTxt = sides.length===2 ? '◆' : sides[0];
+
+    const card = document.createElement('div');
+    card.className = 'inv-card' + (isIn?' in-loadout':'');
+    card.draggable = true;
+    card.title = `${s.weapon?.name||''} | ${s.name} — ${sides.join('/')}`;
+    card.innerHTML = `
+      <span class="side-badge ${sideLabel}">${sideTxt}</span>
+      <img src="${s.image}" alt="${s.name}" loading="lazy" onerror="this.style.opacity='.1'">
+      <div class="card-weapon">${s.weapon?.name||''}</div>
+      <div class="card-name">${s.name}</div>
+      <div class="rarity-bot" style="background:${col};"></div>`;
+    card.addEventListener('dragstart', e => {
+      dragSkin = s;
+      e.dataTransfer.effectAllowed = 'move';
+      setTimeout(() => card.classList.add('dragging'), 0);
+      showGhost(s.image, e.clientX, e.clientY);
+    });
+    card.addEventListener('dragend', () => { card.classList.remove('dragging'); hideGhost(); dragSkin = null; });
+    card.addEventListener('click', e => { if(!card.classList.contains('dragging')) openLightbox(s); });
+    grid.appendChild(card);
+  });
+}
+
+// ── DRAG & DROP ───────────────────────────────────────────────
+function skinCompatibleWithSlot(skin, side, slotKey) {
+  const skinSides = getSkinSides(skin);
+  if (!skinSides.includes(side)) return false;
+  const def = WEAPONS[slotKey];
+  if (!def) return true;
+  const wname = skin.weapon?.name || '';
+  // knives and gloves are flexible
+  if (slotKey === 'knife') return KNIFE_WORDS.some(k => wname.includes(k));
+  if (slotKey === 'gloves') return wname.includes('Glove');
+  return wname.toLowerCase().includes(def.wname.toLowerCase());
+}
+
+function evt_dragover(e, side, slotKey) {
+  e.preventDefault();
+  const el = e.currentTarget;
+  if (dragSkin && !skinCompatibleWithSlot(dragSkin, side, slotKey)) {
+    el.classList.add('drop-reject');
+    e.dataTransfer.dropEffect = 'none';
+  } else {
+    el.classList.add('drag-over');
+    e.dataTransfer.dropEffect = 'move';
+  }
+  moveGhost(e.clientX, e.clientY);
+}
+
+function evt_dragleave(e) {
+  e.currentTarget.classList.remove('drag-over');
+  e.currentTarget.classList.remove('drop-reject');
+}
+
+function evt_drop(e, side, slotKey) {
+  e.preventDefault();
+  const el = e.currentTarget;
+  el.classList.remove('drag-over');
+  el.classList.remove('drop-reject');
+  if (!dragSkin) return;
+  if (!skinCompatibleWithSlot(dragSkin, side, slotKey)) {
+    showRejectFlash(el);
+    hideGhost(); dragSkin = null;
+    return;
+  }
+  loadout[side][slotKey] = dragSkin;
+  dragSkin = null; hideGhost();
+  renderAll();
+}
+
+function showRejectFlash(el) {
+  el.style.transition = 'none';
+  el.style.borderColor = '#eb4b4b';
+  el.style.background = 'rgba(235,75,75,0.12)';
+  setTimeout(() => { el.style.transition = ''; el.style.borderColor = ''; el.style.background = ''; }, 500);
+}
+
+document.addEventListener('dragover', e => moveGhost(e.clientX, e.clientY));
+
+// ── SLOT POPUP ────────────────────────────────────────────────
+let popTarget = null;
+
+function openSlotMenu(e, side, slotKey) {
+  e.stopPropagation();
+  const def = WEAPONS[slotKey];
+  if (!def) return;
+  const matching = allSkins.filter(s => {
+    if (!getSkinSides(s).includes(side)) return false;
+    const wname = s.weapon?.name || '';
+    if (slotKey === 'knife') return KNIFE_WORDS.some(k => wname.includes(k));
+    if (slotKey === 'gloves') return wname.includes('Glove');
+    return wname.toLowerCase().includes(def.wname.toLowerCase());
+  }).slice(0, 80);
+
+  const current = loadout[side][slotKey];
+  const pop = document.getElementById('slotPopup');
+  const sideColor = side === 'CT' ? 'var(--ct)' : 'var(--t)';
+
+  let html = `<div class="popup-header" style="border-top:2px solid ${sideColor};">${side} — ${def.label} — ${matching.length} skins</div>`;
+  if (current) {
+    html += `<div class="slot-popup-item" onclick="clearSlotFromPopup('${side}','${slotKey}')">
+      <span style="color:#eb4b4b;font-size:13px;">✕</span>
+      <div><div class="pi-name" style="color:var(--muted);">Quitar skin</div></div>
+    </div>`;
+  }
+  html += matching.map(s => `
+    <div class="slot-popup-item" onclick="assignSkin('${side}','${slotKey}','${s.id}')">
+      <img src="${s.image}" onerror="this.style.display='none'" alt="">
+      <div><div class="pi-weapon">${s.weapon?.name||''}</div><div class="pi-name">${s.name}</div></div>
+    </div>`).join('');
+  if (!matching.length && !current) html += `<div class="slot-popup-item" style="color:var(--muted);">Sin skins disponibles</div>`;
+
+  pop.innerHTML = html;
+  const x = Math.min(e.clientX+6, window.innerWidth-290);
+  const y = Math.min(e.clientY+6, window.innerHeight-350);
+  pop.style.left = x+'px'; pop.style.top = y+'px'; pop.style.display = 'block';
+  popTarget = {side, slotKey};
+}
+
+function assignSkin(side, slotKey, skinId) {
+  const skin = allSkins.find(s => s.id === skinId);
+  if (!skin) return;
+  loadout[side][slotKey] = skin;
+  closePopup(); renderAll();
+}
+
+function clearSlot(e, side, slotKey) {
+  e.stopPropagation();
+  delete loadout[side][slotKey];
+  renderAll();
+}
+
+function clearSlotFromPopup(side, slotKey) {
+  delete loadout[side][slotKey];
+  closePopup(); renderAll();
+}
+
+function closePopup(){ document.getElementById('slotPopup').style.display='none'; }
+document.addEventListener('click', closePopup);
+
+// ── GHOST ─────────────────────────────────────────────────────
+function showGhost(img,x,y){
+  const g=document.getElementById('dragGhost');
+  document.getElementById('dragImg').src=img;
+  g.style.display='flex';
+  g.style.left=(x-44)+'px'; g.style.top=(y-28)+'px';
+}
+function moveGhost(x,y){
+  const g=document.getElementById('dragGhost');
+  if(g.style.display==='flex'){ g.style.left=(x-44)+'px'; g.style.top=(y-28)+'px'; }
+}
+function hideGhost(){ document.getElementById('dragGhost').style.display='none'; }
+
+
+// ── LIGHTBOX ─────────────────────────────────────────────────
+function openLightbox(skin) {
+  const lb = document.getElementById("lightbox");
+  const img = document.getElementById("lbImg");
+  const sides = getSkinSides(skin);
+  img.src = skin.image;
+  document.getElementById("lbWeapon").textContent = skin.weapon?.name || "";
+  document.getElementById("lbName").textContent = skin.name;
+  const rc = rarityColor(skin);
+  document.getElementById("lbRarity").textContent = skin.rarity?.name || "";
+  document.getElementById("lbRarity").style.color = rc;
+  const bar = document.getElementById("lbRarityBar");
+  bar.style.background = rc; bar.style.width = "0";
+  const sidesEl = document.getElementById("lbSides");
+  sidesEl.innerHTML = sides.map(s => `<span style="padding:2px 8px;border:1px solid ${s==="CT"?"var(--ct)":"var(--t)"};color:${s==="CT"?"var(--ct)":"var(--t)"};font-weight:800;letter-spacing:2px;">${s}</span>`).join("");
+  lb.style.display = "flex";
+  requestAnimationFrame(() => { img.style.transform = "scale(1)"; bar.style.width = "180px"; });
+}
+function closeLightbox() {
+  const lb = document.getElementById("lightbox");
+  document.getElementById("lbImg").style.transform = "scale(0.88)";
+  setTimeout(() => { lb.style.display = "none"; }, 200);
+}
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeLightbox(); });
+// ── PANEL COLLAPSE ────────────────────────────────────────────
+function togglePanel(which) {
+  if (which === 'ct') {
+    ctCollapsed = !ctCollapsed;
+    document.getElementById('ctPanel').classList.toggle('collapsed', ctCollapsed);
+  } else {
+    tCollapsed = !tCollapsed;
+    document.getElementById('tPanel').classList.toggle('collapsed', tCollapsed);
+  }
+}
+
+// ── FILTER ────────────────────────────────────────────────────
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.inv-filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderInventory();
+}
+function filterInventory(){ renderInventory(); }
+
+// ── FALLBACK ──────────────────────────────────────────────────
+function fallbackSkins(){
+  const base='https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/default_generated/';
+  return[
+    {id:'f1',name:'Asiimov',weapon:{name:'AK-47'},rarity:{name:'Covert',color:'#eb4b4b'},image:base+'weapon_ak47_cu_ak47_asimov_light_png.png'},
+    {id:'f2',name:'Redline',weapon:{name:'AK-47'},rarity:{name:'Classified',color:'#d32ee6'},image:base+'weapon_ak47_am_redline_png_light_png.png'},
+    {id:'f3',name:'Dragon Lore',weapon:{name:'AWP'},rarity:{name:'Covert',color:'#eb4b4b'},image:base+'weapon_awp_cu_medieval_dragon_awp_light_png.png'},
+    {id:'f4',name:'Asiimov',weapon:{name:'AWP'},rarity:{name:'Covert',color:'#eb4b4b'},image:base+'weapon_awp_cu_awp_asimov_light_png.png'},
+    {id:'f5',name:'Howl',weapon:{name:'M4A4'},rarity:{name:'Contraband',color:'#e4ae39'},image:base+'weapon_m4a1_cu_m4_howl_light_png.png'},
+    {id:'f6',name:'Printstream',weapon:{name:'M4A1-S'},rarity:{name:'Covert',color:'#eb4b4b'},image:base+'weapon_m4a1_silencer_cu_m4a1s_printstream_light_png.png'},
+    {id:'f7',name:'Blaze',weapon:{name:'Desert Eagle'},rarity:{name:'Covert',color:'#eb4b4b'},image:base+'weapon_deagle_am_deagle_blaze_light_png.png'},
+    {id:'f8',name:'Fade',weapon:{name:'Glock-18'},rarity:{name:'Classified',color:'#d32ee6'},image:base+'weapon_glock_am_fade_png_light_png.png'},
+    {id:'f9',name:'Kill Confirmed',weapon:{name:'USP-S'},rarity:{name:'Covert',color:'#eb4b4b'},image:base+'weapon_usp_silencer_cu_usp_kill_confirmed_light_png.png'},
+    {id:'f10',name:'Neon Rider',weapon:{name:'MAC-10'},rarity:{name:'Covert',color:'#eb4b4b'},image:base+'weapon_mac10_cu_mac10_neonrider_light_png.png'},
+    {id:'f11',name:'Asiimov',weapon:{name:'P90'},rarity:{name:'Covert',color:'#eb4b4b'},image:base+'weapon_p90_cu_p90_asiimov_light_png.png'},
+    {id:'f12',name:'See Ya Later',weapon:{name:'P250'},rarity:{name:'Classified',color:'#d32ee6'},image:base+'weapon_p250_cu_p250_see_ya_later_light_png.png'},
+    {id:'f13',name:'Hyper Beast',weapon:{name:'MP9'},rarity:{name:'Covert',color:'#eb4b4b'},image:base+'weapon_mp9_cu_mp9_hyperbeast_light_png.png'},
+  ];
+}
+
+
+// ══════════════════════════════════════
+// MOBILE LOGIC
+// ══════════════════════════════════════
+let mobSide = 'CT';
+const IS_MOBILE = () => window.innerWidth <= 700;
+
+function mobSetSide(side) {
+  mobSide = side;
+  document.getElementById('mobBtnCT').classList.toggle('active', side==='CT');
+  document.getElementById('mobBtnT').classList.toggle('active', side==='T');
+  renderMobPanel();
+}
+
+function renderMobPanel() {
+  if (!IS_MOBILE()) return;
+  const bodyEl = document.getElementById('mobBody');
+  const side = mobSide;
+  const weaponsForSide = Object.entries(WEAPONS).filter(([k,def]) => def.sides.includes(side));
+  const groups = {};
+  CAT_ORDER.forEach(c => groups[c] = []);
+  weaponsForSide.forEach(([k,def]) => { if(groups[def.cat]) groups[def.cat].push({key:k,def}); });
+
+  let html = '';
+  CAT_ORDER.forEach(cat => {
+    const items = groups[cat];
+    if (!items.length) return;
+    html += `<div class="mob-cat-title">${CAT_LABELS[cat]||cat}</div>`;
+    items.forEach(({key, def}) => {
+      const skin = loadout[side][key];
+      const col = skin ? rarityColor(skin) : 'transparent';
+      html += `<div class="mob-slot${skin?' has-skin':''}" id="mobslot-${side}-${key}"
+        data-side="${side}" data-slot="${key}"
+        onclick="IS_MOBILE()?mobOpenSlotPicker(event,'${side}','${key}'):openSlotMenu(event,'${side}','${key}')">
+        <div class="rarity-strip" style="background:${col};"></div>
+        ${skin
+          ? `<img class="mob-slot-img" src="${skin.image}" alt="${skin.name}" onerror="this.style.opacity='.1'"
+              onclick="event.stopPropagation();openLightbox(loadout['${side}']['${key}'])">`
+          : `<div class="mob-slot-empty">${def.icon}</div>`
+        }
+        <div class="mob-slot-info">
+          <div class="mob-slot-name">${def.label}</div>
+          ${skin ? `<div class="mob-slot-skin">${skin.name}</div>` : ''}
+        </div>
+        ${skin ? `<div class="mob-clear" onclick="event.stopPropagation();delete loadout['${side}']['${key}'];renderAll()">✕</div>` : ''}
+      </div>`;
+    });
+  });
+  bodyEl.innerHTML = html;
+}
+
+// ── TOUCH DRAG & DROP ─────────────────────────────────────────
+let touchDragSkin = null;
+let touchActiveSlotEl = null;
+
+function initTouchDrag() {
+  // Delegate from inv-grid
+  document.getElementById('invGrid').addEventListener('touchstart', e => {
+    const card = e.target.closest('.inv-card');
+    if (!card || card.classList.contains('in-loadout')) return;
+    // find skin by title
+    const title = card.title;
+    const skin = allSkins.find(s => card.title === `${s.weapon?.name||''} | ${s.name} — ${getSkinSides(s).join('/')}`);
+    if (!skin) return;
+    touchDragSkin = skin;
+    card.classList.add('dragging');
+    showGhost(skin.image, e.touches[0].clientX, e.touches[0].clientY);
+    e.preventDefault();
+  }, {passive:false});
+
+  document.addEventListener('touchmove', e => {
+    if (!touchDragSkin) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    moveGhost(t.clientX, t.clientY);
+
+    // Find slot under finger
+    const el = document.elementFromPoint(t.clientX, t.clientY);
+    const slot = el?.closest('.mob-slot') || el?.closest('.weapon-slot-panel');
+    if (touchActiveSlotEl && touchActiveSlotEl !== slot) {
+      touchActiveSlotEl.classList.remove('touch-over');
+    }
+    if (slot) {
+      const side = slot.dataset.side;
+      const key  = slot.dataset.slot;
+      if (skinCompatibleWithSlot(touchDragSkin, side, key)) {
+        slot.classList.add('touch-over');
+        touchActiveSlotEl = slot;
+      }
+    } else {
+      touchActiveSlotEl = null;
+    }
+  }, {passive:false});
+
+  document.addEventListener('touchend', e => {
+    if (!touchDragSkin) return;
+    hideGhost();
+    document.querySelectorAll('.inv-card.dragging').forEach(c => c.classList.remove('dragging'));
+    if (touchActiveSlotEl) {
+      touchActiveSlotEl.classList.remove('touch-over');
+      const side = touchActiveSlotEl.dataset.side;
+      const key  = touchActiveSlotEl.dataset.slot;
+      if (skinCompatibleWithSlot(touchDragSkin, side, key)) {
+        loadout[side][key] = touchDragSkin;
+        renderAll();
+      } else {
+        showRejectFlash(touchActiveSlotEl);
+      }
+    }
+    touchDragSkin = null;
+    touchActiveSlotEl = null;
+  });
+}
+
+
+
+// ── MOBILE SLOT PICKER ────────────────────────────────────────
+let mobPickerSide = 'CT';
+let mobPickerSlot = '';
+
+function mobOpenSlotPicker(e, side, slotKey) {
+  e.stopPropagation();
+  const def = WEAPONS[slotKey];
+  if (!def) return;
+  mobPickerSide = side;
+  mobPickerSlot = slotKey;
+
+  document.getElementById('mpWeapon').textContent = def.label;
+  document.getElementById('mpWeapon').style.color = side === 'CT' ? 'var(--ct)' : 'var(--t)';
+  document.getElementById('mpSide').textContent = side === 'CT' ? '◆ COUNTER-TERRORIST' : '◆ TERRORIST';
+  document.getElementById('mpSide').style.color = side === 'CT' ? 'var(--ct)' : 'var(--t)';
+  document.getElementById('mpSearch').value = '';
+
+  renderMobPicker();
+  document.getElementById('mobPicker').style.display = 'flex';
+}
+
+function renderMobPicker() {
+  const def = WEAPONS[mobPickerSlot];
+  if (!def) return;
+  const search = document.getElementById('mpSearch').value.toLowerCase();
+  const grid = document.getElementById('mpGrid');
+
+  const matching = allSkins.filter(s => {
+    if (!getSkinSides(s).includes(mobPickerSide)) return false;
+    const wname = s.weapon?.name || '';
+    let fits = false;
+    if (mobPickerSlot === 'knife') fits = KNIFE_WORDS.some(k => wname.includes(k));
+    else if (mobPickerSlot === 'gloves') fits = wname.includes('Glove');
+    else fits = wname.toLowerCase().includes(def.wname.toLowerCase());
+    if (!fits) return false;
+    if (search) return s.name.toLowerCase().includes(search) || wname.toLowerCase().includes(search);
+    return true;
+  });
+
+  const current = loadout[mobPickerSide][mobPickerSlot];
+
+  let html = '';
+  if (current) {
+    html += `<div style="grid-column:1/-1;">
+      <button class="mob-picker-clear" onclick="mobPickerClear()">✕ QUITAR SKIN ACTUAL</button>
+    </div>`;
+  }
+  html += matching.slice(0, 120).map(s => `
+    <div class="mob-picker-card" onclick="mobPickerAssign('${s.id}')">
+      <img src="${s.image}" alt="${s.name}" loading="lazy" onerror="this.style.opacity='.1'">
+      <div class="mpck-name">${s.name}</div>
+      <div class="mpck-rarity" style="background:${rarityColor(s)};"></div>
+    </div>`).join('');
+
+  if (!matching.length) html = `<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--muted);font-size:12px;letter-spacing:2px;">SIN RESULTADOS</div>`;
+  grid.innerHTML = html;
+}
+
+function mobPickerAssign(skinId) {
+  const skin = allSkins.find(s => s.id === skinId);
+  if (!skin) return;
+  loadout[mobPickerSide][mobPickerSlot] = skin;
+  closeMobPicker();
+  renderAll();
+}
+
+function mobPickerClear() {
+  delete loadout[mobPickerSide][mobPickerSlot];
+  closeMobPicker();
+  renderAll();
+}
+
+function closeMobPicker() {
+  document.getElementById('mobPicker').style.display = 'none';
+}
+
+loadSkins();
+</script>
+</body>
+</html>
